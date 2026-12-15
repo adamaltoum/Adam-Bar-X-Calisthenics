@@ -1,0 +1,38 @@
+
+name: Build Adam Bar-X APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: unzip -q AdamBarX_Android_MVP.zip
+
+      - name: Install Gradle
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        working-directory: AdamBarX_Android_MVP
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Adam-Bar-X-APK
+          path: AdamBarX_Android_MVP/app/build/outputs/apk/debug/app-debug.apk
