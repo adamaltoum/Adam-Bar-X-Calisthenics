@@ -31,14 +31,22 @@ jobs:
       - name: Find Android project
         run: |
           FILE=$(find . -name settings.gradle.kts -not -path './.git/*' -print -quit)
-          if [ -z "$FILE" ]; then
-            echo "Gradle project not found"
-            exit 1
-          fi
           echo "PROJECT_DIR=$(dirname "$FILE")" >> "$GITHUB_ENV"
 
+      - name: Align Java target
+        run: |
+          cat > "$RUNNER_TEMP/align-jvm.gradle" <<'EOF'
+          allprojects {
+            tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+              sourceCompatibility = '17'
+              targetCompatibility = '17'
+            }
+          }
+          EOF
+
       - name: Build APK
-        run: gradle -p "$PROJECT_DIR" assembleDebug
+        run: |
+          gradle -p "$PROJECT_DIR" -I "$RUNNER_TEMP/align-jvm.gradle" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
