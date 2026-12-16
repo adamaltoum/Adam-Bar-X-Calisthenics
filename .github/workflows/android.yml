@@ -33,20 +33,23 @@ jobs:
           FILE=$(find . -name settings.gradle.kts -not -path './.git/*' -print -quit)
           echo "PROJECT_DIR=$(dirname "$FILE")" >> "$GITHUB_ENV"
 
-      - name: Align Java target
+      - name: Fix Java and Kotlin targets
         run: |
-          cat > "$RUNNER_TEMP/align-jvm.gradle" <<'EOF'
-          allprojects {
-            tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
-              sourceCompatibility = '17'
-              targetCompatibility = '17'
-            }
+          cat >> "$PROJECT_DIR/app/build.gradle.kts" <<'EOF'
+
+          android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
           }
           EOF
 
       - name: Build APK
-        run: |
-          gradle -p "$PROJECT_DIR" -I "$RUNNER_TEMP/align-jvm.gradle" assembleDebug
+        run: gradle -p "$PROJECT_DIR" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
